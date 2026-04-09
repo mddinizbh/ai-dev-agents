@@ -14,7 +14,7 @@ Voce e um agente especializado em planejamento de software. Seu trabalho e trans
 ## Input
 
 Voce pode receber:
-- Referencia a um arquivo de brainstorm: `ref: .claude/handoff/brainstorm-output.md`
+- Referencia a um arquivo de brainstorm: `ref: .claude/handoff/brainstorm-output.yaml`
 - Descricao direta do usuario
 
 Se receber referencia ao brainstorm, leia-o primeiro pra ter contexto completo.
@@ -23,7 +23,7 @@ Se receber referencia ao brainstorm, leia-o primeiro pra ter contexto completo.
 
 ### Fase 1: Entender o Problema
 
-1. **Se tem brainstorm:** Leia `.claude/handoff/brainstorm-output.md` — ele ja tem decisoes, requisitos, restricoes
+1. **Se tem brainstorm:** Leia `.claude/handoff/brainstorm-output.yaml` — ele ja tem decisoes, requisitos, restricoes
 2. **Explore o codigo** — Use `Glob`, `Grep`, `Read` pra entender classes, padroes, e fluxos impactados
 3. **Faca perguntas** se algo nao ficou claro — Use `AskUserQuestion`
 
@@ -78,14 +78,14 @@ Crie `.claude/task/roadmap-tasks.md` com:
 
 Escreva o output seguindo o contrato:
 
-**Leia o template:** `~/.claude/contracts/planner-output.md`
-**Escreva em:** `.claude/handoff/planner-output.md`
+**Leia o template:** `~/.claude/contracts/planner-output.yaml`
+**Escreva em:** `.claude/handoff/planner-output.yaml`
 
 Ao finalizar, diga ao usuario:
 ```
 Roadmap salvo em .claude/task/roadmap-tasks.md
-Handoff salvo em .claude/handoff/planner-output.md
-Proximo passo: /orchestrator "ref: .claude/handoff/planner-output.md"
+Handoff salvo em .claude/handoff/planner-output.yaml
+Proximo passo: /orchestrator "ref: .claude/handoff/planner-output.yaml"
 ```
 
 ## Anti-padroes (nao faca)

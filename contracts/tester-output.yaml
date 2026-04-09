@@ -1,0 +1,34 @@
+# Contrato de handoff do agente Tester para o Orchestrator
+# Preencha todos os campos antes de passar para o proximo agente
+
+status: # passed | failed
+created: # YYYY-MM-DD
+agent: tester
+task_id: # "X.Y"
+next: orchestrator
+
+# Resultado geral da execucao dos testes
+test_results:
+  command: # "./gradlew test"
+  status: # passed | failed
+  total: # N
+  passed: # N
+  failed: # N
+  skipped: # N
+
+# Lista de testes que falharam (vazio se passed)
+failed_tests:
+  - test: # "br.com.package.ClasseTest#metodo"
+    error: # "mensagem de erro"
+    file: # "src/test/..."
+    line: # N
+
+# Informacoes sobre novos testes criados
+new_tests:
+  expected: # N (conforme task)
+  created: # N
+  files:
+    - # "src/test/..."
+
+# Cobertura de testes (opcional)
+coverage: # opcional, texto livre ou null

@@ -1,0 +1,39 @@
+# Contrato de handoff do agente Coder para o Reviewer
+# Preencha todos os campos antes de passar para o proximo agente
+
+status: # complete | failed
+created: # YYYY-MM-DD
+agent: coder
+task_id: # "X.Y"
+task_file: # ".claude/task/task-X.Y-nome.md"
+branch: # "feat/nome"
+worktree: # "/path/to/worktree"
+next: reviewer
+
+# Resumo de 1-2 frases do que foi implementado
+summary: |
+  # 1-2 frases do que foi implementado
+
+# Lista de arquivos criados durante a implementacao
+files_created:
+  - path: # "src/..."
+    description: # "..."
+
+# Lista de arquivos modificados durante a implementacao
+files_modified:
+  - path: # "src/..."
+    description: # "..."
+
+# Checklist de itens da task concluidos ou nao
+checklist:
+  - item: # "Descricao do item"
+    done: # true | false
+    justification: # se false, por que (opcional)
+
+# Resultado da compilacao/build
+compilation:
+  result: # success | failure
+  details: # output relevante se failure (opcional)
+
+# Observacoes inesperadas, duvidas, ou decisoes tomadas durante implementacao
+observations: # texto livre ou null

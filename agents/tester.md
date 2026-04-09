@@ -55,8 +55,8 @@ Se testes **falharam**:
 
 ### 5. Gerar Output
 
-**Leia o template:** `~/.claude/contracts/tester-output.md`
-**Escreva em:** `.claude/handoff/task-{id}/tester-output.md`
+**Leia o template:** `~/.claude/contracts/tester-output.yaml`
+**Escreva em:** `.claude/handoff/task-{id}/tester-output.yaml`
 
 Preencha todos os campos do contrato:
 - Comando executado

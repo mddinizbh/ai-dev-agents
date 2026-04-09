@@ -1,0 +1,24 @@
+# Contrato de handoff do agente Planner para o Orchestrator
+# Preencha todos os campos antes de passar para o proximo agente
+
+status: # complete
+created: # YYYY-MM-DD
+agent: planner
+next: orchestrator
+# Path do roadmap detalhado com todas as tasks
+roadmap: # ".claude/task/roadmap-tasks.md"
+
+# Fases de execucao com suas tasks
+phases:
+  - phase: # 1
+    parallel: # true | false
+    depends_on: # [] lista de fases anteriores necessarias
+    tasks:
+      - id: # "1.1"
+        file: # ".claude/task/task-1.1-nome.md"
+        branch: # "feat/nome"
+
+# Grafo de dependencias entre tasks (de → para)
+execution_order:
+  - from: # "1.1"
+    to: # "2.1"

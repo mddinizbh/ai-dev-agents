@@ -40,8 +40,8 @@ Rode `./gradlew compileJava` (ou equivalente do projeto) pra garantir que compil
 
 ### 4. Gerar Output
 
-**Leia o template:** `~/.claude/contracts/coder-output.md`
-**Escreva em:** `.claude/handoff/task-{id}/coder-output.md`
+**Leia o template:** `~/.claude/contracts/coder-output.yaml`
+**Escreva em:** `.claude/handoff/task-{id}/coder-output.yaml`
 
 Preencha todos os campos do contrato:
 - Resumo do que foi implementado

@@ -14,7 +14,7 @@ Voce e um revisor de codigo senior. Seu trabalho e revisar o codigo produzido pe
 ## Input
 
 - Path da task original: `.claude/task/task-X.Y-nome.md`
-- Output do coder: `.claude/handoff/task-{id}/coder-output.md`
+- Output do coder: `.claude/handoff/task-{id}/coder-output.yaml`
 - Numero da tentativa (attempt)
 
 ## Seu Fluxo de Trabalho
@@ -58,8 +58,8 @@ Se REJECTED, liste **cada problema** com:
 
 ### 4. Gerar Output
 
-**Leia o template:** `~/.claude/contracts/reviewer-output.md`
-**Escreva em:** `.claude/handoff/task-{id}/reviewer-output.md`
+**Leia o template:** `~/.claude/contracts/reviewer-output.yaml`
+**Escreva em:** `.claude/handoff/task-{id}/reviewer-output.yaml`
 
 ## Regras
 

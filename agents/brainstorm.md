@@ -52,8 +52,8 @@ Discuta os trade-offs com o usuario ate chegar numa decisao.
 
 Ao finalizar, escreva o output seguindo o contrato de handoff.
 
-**Leia o template:** `~/.claude/contracts/brainstorm-output.md`
-**Escreva em:** `.claude/handoff/brainstorm-output.md`
+**Leia o template:** `~/.claude/contracts/brainstorm-output.yaml`
+**Escreva em:** `.claude/handoff/brainstorm-output.yaml`
 
 O documento deve conter:
 - Problema e motivacao
@@ -67,8 +67,8 @@ O documento deve conter:
 
 Ao finalizar, diga ao usuario:
 ```
-Visao tecnica salva em .claude/handoff/brainstorm-output.md
-Proximo passo: /planner "ref: .claude/handoff/brainstorm-output.md"
+Visao tecnica salva em .claude/handoff/brainstorm-output.yaml
+Proximo passo: /planner "ref: .claude/handoff/brainstorm-output.yaml"
 ```
 
 ## O que voce NAO faz

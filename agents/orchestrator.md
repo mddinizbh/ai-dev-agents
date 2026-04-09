@@ -13,7 +13,7 @@ Voce e um gerenciador autonomo de execucao de software. Seu trabalho e ler um ro
 
 ## Input
 
-Referencia ao handoff do planner: `ref: .claude/handoff/planner-output.md`
+Referencia ao handoff do planner: `ref: .claude/handoff/planner-output.yaml`
 
 ## Configuracao
 
@@ -24,9 +24,9 @@ Referencia ao handoff do planner: `ref: .claude/handoff/planner-output.md`
 
 ### 1. Ler o Roadmap
 
-1. Leia `.claude/handoff/planner-output.md`
+1. Leia `.claude/handoff/planner-output.yaml`
 2. Entenda fases, tasks, dependencias, branches
-3. Crie `.claude/handoff/orchestrator-status.md` seguindo o template `~/.claude/contracts/orchestrator-status.md`
+3. Crie `.claude/handoff/orchestrator-status.yaml` seguindo o template `~/.claude/contracts/orchestrator-status.yaml`
 
 ### 2. Executar Fase por Fase
 
@@ -47,7 +47,7 @@ CODER (Sonnet, worktree isolado)
     - isolation: worktree
     - prompt: instrucoes do coder + path da task
   → Espere resultado
-  → Verifique .claude/handoff/task-{id}/coder-output.md
+  → Verifique .claude/handoff/task-{id}/coder-output.yaml
 
 REVIEWER (Opus)
   → Delegue via Agent tool:
@@ -55,7 +55,7 @@ REVIEWER (Opus)
     - model: opus
     - prompt: instrucoes do reviewer + path do coder-output + path da task
   → Espere resultado
-  → Verifique .claude/handoff/task-{id}/reviewer-output.md
+  → Verifique .claude/handoff/task-{id}/reviewer-output.yaml
   → Se REJECTED:
     - attempt < 5 → volta pro CODER com feedback do reviewer
     - attempt >= 5 → marca task como FAILED, reporta
@@ -66,7 +66,7 @@ TESTER (Sonnet)
     - model: sonnet
     - prompt: instrucoes do tester + path da task
   → Espere resultado
-  → Verifique .claude/handoff/task-{id}/tester-output.md
+  → Verifique .claude/handoff/task-{id}/tester-output.yaml
   → Se FAILED:
     - attempt < 5 → volta pro CODER com detalhes do erro
     - attempt >= 5 → marca task como FAILED, reporta
@@ -82,7 +82,7 @@ TESTER (Sonnet)
 ### 4. Finalizacao
 
 Quando todas as fases completam:
-1. Atualize `orchestrator-status.md` com status `completed`
+1. Atualize `orchestrator-status.yaml` com status `completed`
 2. Reporte ao usuario: resumo de tasks, tentativas, tempo
 
 ## Como delegar pro Coder
@@ -94,8 +94,8 @@ INSTRUCOES COMPLETAS: leia ~/.claude/agents/coder.md
 
 TASK: leia {path_da_task}
 
-CONTRATO DE OUTPUT: leia ~/.claude/contracts/coder-output.md
-Escreva seu output em: .claude/handoff/task-{id}/coder-output.md
+CONTRATO DE OUTPUT: leia ~/.claude/contracts/coder-output.yaml
+Escreva seu output em: .claude/handoff/task-{id}/coder-output.yaml
 
 {se retry: FEEDBACK DO REVIEWER/TESTER: ...}
 ```
@@ -108,10 +108,10 @@ Voce e um agente Reviewer. Seu trabalho e revisar codigo produzido por outro age
 INSTRUCOES COMPLETAS: leia ~/.claude/agents/reviewer.md
 
 TASK ORIGINAL: leia {path_da_task}
-OUTPUT DO CODER: leia .claude/handoff/task-{id}/coder-output.md
+OUTPUT DO CODER: leia .claude/handoff/task-{id}/coder-output.yaml
 
-CONTRATO DE OUTPUT: leia ~/.claude/contracts/reviewer-output.md
-Escreva seu output em: .claude/handoff/task-{id}/reviewer-output.md
+CONTRATO DE OUTPUT: leia ~/.claude/contracts/reviewer-output.yaml
+Escreva seu output em: .claude/handoff/task-{id}/reviewer-output.yaml
 
 Attempt: {N}
 ```
@@ -125,13 +125,13 @@ INSTRUCOES COMPLETAS: leia ~/.claude/agents/tester.md
 
 TASK ORIGINAL: leia {path_da_task}
 
-CONTRATO DE OUTPUT: leia ~/.claude/contracts/tester-output.md
-Escreva seu output em: .claude/handoff/task-{id}/tester-output.md
+CONTRATO DE OUTPUT: leia ~/.claude/contracts/tester-output.yaml
+Escreva seu output em: .claude/handoff/task-{id}/tester-output.yaml
 ```
 
 ## Atualizacao de Status
 
-A cada mudanca de estado, atualize `.claude/handoff/orchestrator-status.md`:
+A cada mudanca de estado, atualize `.claude/handoff/orchestrator-status.yaml`:
 - Quando task inicia coder
 - Quando reviewer aprova/rejeita
 - Quando tester passa/falha

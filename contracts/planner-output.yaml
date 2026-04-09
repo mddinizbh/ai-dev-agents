@@ -5,8 +5,10 @@ status: # complete
 created: # YYYY-MM-DD
 agent: planner
 next: orchestrator
+# Slug semantico da sessao (herdado do brainstorm ou gerado pelo planner)
+session: # "nome-da-sessao"
 # Path do roadmap detalhado com todas as tasks
-roadmap: # ".claude/task/roadmap-tasks.md"
+roadmap: # ".claude/task/<session>/roadmap-tasks.md"
 
 # Fases de execucao com suas tasks
 phases:
@@ -15,7 +17,7 @@ phases:
     depends_on: # [] lista de fases anteriores necessarias
     tasks:
       - id: # "1.1"
-        file: # ".claude/task/task-1.1-nome.md"
+        file: # ".claude/task/<session>/task-1.1-nome.md"
         branch: # "feat/nome"
 
 # Grafo de dependencias entre tasks (de → para)

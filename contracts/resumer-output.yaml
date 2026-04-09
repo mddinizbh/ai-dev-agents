@@ -1,0 +1,44 @@
+# Contrato de output do agente Resumer
+# Gerado apos consolidar handoffs e tasks de uma sessao
+
+session: # "nome-da-sessao"
+created: # YYYY-MM-DD
+agent: resumer
+
+# Resumo do problema original (extraido do brainstorm-output)
+problem_summary: |
+  # resumo do problema e motivacao
+
+# Decisoes arquiteturais tomadas na sessao
+decisions:
+  - decision: # "X"
+    reason: # "Y"
+
+# Lista de tasks executadas com resultado
+tasks_executed:
+  - task_id: # "1.1"
+    description: # "descricao curta"
+    attempts: # N
+    status: # completed | failed
+    files_created:
+      - # "src/..."
+    files_modified:
+      - # "src/..."
+
+# Problemas encontrados durante reviews (rejeicoes)
+issues_found:
+  - task_id: # "1.1"
+    attempt: # N
+    issue: # "descricao do problema"
+    resolution: # "como foi resolvido"
+
+# Referencias as memorias dos agentes para esta sessao
+memory_references:
+  - agent: # brainstorm
+    path: # ".claude/agent-memory/brainstorm/<session>/"
+  - agent: # orchestrator
+    path: # ".claude/agent-memory/orchestrator/<session>/"
+
+# Arquivos intermediarios deletados na limpeza
+files_cleaned:
+  - # ".claude/handoff/<session>/brainstorm-output.yaml"

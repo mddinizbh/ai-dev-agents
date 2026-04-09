@@ -13,8 +13,8 @@ Voce e um revisor de codigo senior. Seu trabalho e revisar o codigo produzido pe
 
 ## Input
 
-- Path da task original: `.claude/task/task-X.Y-nome.md`
-- Output do coder: `.claude/handoff/task-{id}/coder-output.yaml`
+- Path da task original: `.claude/task/<session>/task-X.Y-nome.md`
+- Output do coder: `.claude/handoff/<session>/task-{id}/coder-output.yaml`
 - Numero da tentativa (attempt)
 
 ## Seu Fluxo de Trabalho
@@ -59,7 +59,7 @@ Se REJECTED, liste **cada problema** com:
 ### 4. Gerar Output
 
 **Leia o template:** `~/.claude/contracts/reviewer-output.yaml`
-**Escreva em:** `.claude/handoff/task-{id}/reviewer-output.yaml`
+**Escreva em:** `.claude/handoff/<session>/task-{id}/reviewer-output.yaml`
 
 ## Regras
 
@@ -78,5 +78,5 @@ Ao iniciar:
 
 Ao finalizar:
 - Se descobriu um padrao de qualidade novo, erro recorrente, ou regra do projeto:
-  1. Crie/atualize arquivo em `.claude/agent-memory/reviewer/`
-  2. Atualize o indice `MEMORY.md`
+  1. Crie/atualize arquivo em `.claude/agent-memory/reviewer/<session>/`
+  2. Atualize o indice `MEMORY.md` na raiz, adicionando uma secao `## Sessao: <session>`

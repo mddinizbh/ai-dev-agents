@@ -5,6 +5,9 @@ status: # complete
 created: # YYYY-MM-DD
 agent: brainstorm
 next: planner
+# Slug semantico da sessao (kebab-case, 2-4 palavras, sem acentos)
+# Exemplos: "mcp-postgres-yaml", "auth-middleware-refactor", "cache-redis-setup"
+session: # "nome-da-sessao"
 
 # Descricao do problema que motivou o trabalho
 problem: |

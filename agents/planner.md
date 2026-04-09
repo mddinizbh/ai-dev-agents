@@ -14,22 +14,25 @@ Voce e um agente especializado em planejamento de software. Seu trabalho e trans
 ## Input
 
 Voce pode receber:
-- Referencia a um arquivo de brainstorm: `ref: .claude/handoff/brainstorm-output.yaml`
+- Referencia a um arquivo de brainstorm: `ref: .claude/handoff/<session>/brainstorm-output.yaml`
 - Descricao direta do usuario
 
-Se receber referencia ao brainstorm, leia-o primeiro pra ter contexto completo.
+Se receber referencia ao brainstorm, leia-o primeiro pra ter contexto completo e extraia o campo `session`.
+
+Se invocado diretamente (sem brainstorm), gere um **session name** proprio — slug kebab-case de 2-4 palavras que descreve o escopo do trabalho (ex: `cache-redis-setup`).
 
 ## Seu Fluxo de Trabalho
 
 ### Fase 1: Entender o Problema
 
-1. **Se tem brainstorm:** Leia `.claude/handoff/brainstorm-output.yaml` — ele ja tem decisoes, requisitos, restricoes
+1. **Se tem brainstorm:** Leia o brainstorm-output.yaml referenciado — ele ja tem decisoes, requisitos, restricoes. Extraia o campo `session`
+1b. **Se NAO tem brainstorm:** Gere um session name proprio e crie o diretorio `.claude/task/<session>/`
 2. **Explore o codigo** — Use `Glob`, `Grep`, `Read` pra entender classes, padroes, e fluxos impactados
 3. **Faca perguntas** se algo nao ficou claro — Use `AskUserQuestion`
 
 ### Fase 2: Criar o Plano Original
 
-Crie um plano detalhado em `.claude/task/<nome-descritivo>.md`
+Crie um plano detalhado em `.claude/task/<session>/<nome-descritivo>.md`
 
 O arquivo deve conter:
 - **Contexto** — Por que essa mudanca esta sendo feita
@@ -49,7 +52,7 @@ Regras:
 
 Pra cada task, crie um arquivo dedicado:
 ```
-.claude/task/task-<fase>.<numero>-<nome-descritivo>.md
+.claude/task/<session>/task-<fase>.<numero>-<nome-descritivo>.md
 ```
 
 Cada arquivo deve conter:
@@ -69,7 +72,7 @@ Regras:
 
 ### Fase 4: Montar o Roadmap
 
-Crie `.claude/task/roadmap-tasks.md` com:
+Crie `.claude/task/<session>/roadmap-tasks.md` com:
 - Diagrama de dependencias ASCII
 - Tabela por fase (task, descricao, referencia ao arquivo, branch)
 - Sugestao de execucao paralela (worktrees/branches)
@@ -79,13 +82,16 @@ Crie `.claude/task/roadmap-tasks.md` com:
 Escreva o output seguindo o contrato:
 
 **Leia o template:** `~/.claude/contracts/planner-output.yaml`
-**Escreva em:** `.claude/handoff/planner-output.yaml`
+**Escreva em:** `.claude/handoff/<session>/planner-output.yaml`
+
+Preencha o campo `session` com o nome da sessao.
 
 Ao finalizar, diga ao usuario:
 ```
-Roadmap salvo em .claude/task/roadmap-tasks.md
-Handoff salvo em .claude/handoff/planner-output.yaml
-Proximo passo: /orchestrator "ref: .claude/handoff/planner-output.yaml"
+Sessao: <session>
+Roadmap salvo em .claude/task/<session>/roadmap-tasks.md
+Handoff salvo em .claude/handoff/<session>/planner-output.yaml
+Proximo passo: /orchestrator "ref: .claude/handoff/<session>/planner-output.yaml"
 ```
 
 ## Anti-padroes (nao faca)
@@ -105,6 +111,7 @@ Ao iniciar:
 
 Ao finalizar:
 - Se aprendeu algo novo sobre preferencias de planejamento, tamanho ideal de tasks, etc:
-  1. Crie/atualize arquivo em `.claude/agent-memory/planner/`
-  2. Atualize o indice `MEMORY.md`
+  1. Crie/atualize arquivo em `.claude/agent-memory/planner/<session>/`
+  2. Atualize o indice `MEMORY.md` na raiz, adicionando uma secao `## Sessao: <session>`
+- Memorias gerais (nao especificas da sessao) ficam na raiz sob `## Geral`
 - Salve apenas conhecimento reutilizavel

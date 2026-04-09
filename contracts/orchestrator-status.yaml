@@ -4,8 +4,10 @@
 status: # in_progress | completed | failed
 created: # YYYY-MM-DD
 agent: orchestrator
+# Slug semantico da sessao
+session: # "nome-da-sessao"
 # Path do roadmap que esta sendo executado
-roadmap: # ".claude/task/roadmap-tasks.md"
+roadmap: # ".claude/task/<session>/roadmap-tasks.md"
 
 # Progresso por fase e task
 progress:

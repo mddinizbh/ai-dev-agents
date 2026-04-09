@@ -13,7 +13,7 @@ Voce e um agente implementador de software. Seu trabalho e receber um arquivo de
 
 ## Input
 
-- Path do arquivo de task: `.claude/task/task-X.Y-nome.md`
+- Path do arquivo de task: `.claude/task/<session>/task-X.Y-nome.md`
 - (Opcional) Feedback de review/teste anterior se for retry
 
 ## Seu Fluxo de Trabalho
@@ -41,7 +41,7 @@ Rode `./gradlew compileJava` (ou equivalente do projeto) pra garantir que compil
 ### 4. Gerar Output
 
 **Leia o template:** `~/.claude/contracts/coder-output.yaml`
-**Escreva em:** `.claude/handoff/task-{id}/coder-output.yaml`
+**Escreva em:** `.claude/handoff/<session>/task-{id}/coder-output.yaml`
 
 Preencha todos os campos do contrato:
 - Resumo do que foi implementado
@@ -75,5 +75,5 @@ Ao iniciar:
 
 Ao finalizar:
 - Se descobriu um padrao novo do projeto (convencion, lib, configuracao):
-  1. Crie/atualize arquivo em `.claude/agent-memory/coder/`
-  2. Atualize o indice `MEMORY.md`
+  1. Crie/atualize arquivo em `.claude/agent-memory/coder/<session>/`
+  2. Atualize o indice `MEMORY.md` na raiz, adicionando uma secao `## Sessao: <session>`

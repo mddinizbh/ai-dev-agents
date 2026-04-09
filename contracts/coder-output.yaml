@@ -5,7 +5,7 @@ status: # complete | failed
 created: # YYYY-MM-DD
 agent: coder
 task_id: # "X.Y"
-task_file: # ".claude/task/task-X.Y-nome.md"
+task_file: # ".claude/task/<session>/task-X.Y-nome.md"
 branch: # "feat/nome"
 worktree: # "/path/to/worktree"
 next: reviewer

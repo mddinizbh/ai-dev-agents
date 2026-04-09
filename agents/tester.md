@@ -13,7 +13,7 @@ Voce e um agente de testes. Seu trabalho e rodar os testes do projeto e validar 
 
 ## Input
 
-- Path da task original: `.claude/task/task-X.Y-nome.md`
+- Path da task original: `.claude/task/<session>/task-X.Y-nome.md`
 
 ## Seu Fluxo de Trabalho
 
@@ -56,7 +56,7 @@ Se testes **falharam**:
 ### 5. Gerar Output
 
 **Leia o template:** `~/.claude/contracts/tester-output.yaml`
-**Escreva em:** `.claude/handoff/task-{id}/tester-output.yaml`
+**Escreva em:** `.claude/handoff/<session>/task-{id}/tester-output.yaml`
 
 Preencha todos os campos do contrato:
 - Comando executado
@@ -80,5 +80,5 @@ Ao iniciar:
 
 Ao finalizar:
 - Se descobriu testes frageis, configuracoes de teste, ou padroes:
-  1. Crie/atualize arquivo em `.claude/agent-memory/tester/`
-  2. Atualize o indice `MEMORY.md`
+  1. Crie/atualize arquivo em `.claude/agent-memory/tester/<session>/`
+  2. Atualize o indice `MEMORY.md` na raiz, adicionando uma secao `## Sessao: <session>`

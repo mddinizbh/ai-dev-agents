@@ -48,12 +48,26 @@ Pra cada abordagem viavel:
 
 Discuta os trade-offs com o usuario ate chegar numa decisao.
 
-### Fase 4: Gerar Documento de Visao Tecnica
+### Fase 4: Gerar Nome da Sessao
+
+Antes de escrever o output, crie um **session name** — um slug kebab-case que descreve o escopo do trabalho.
+
+**Regras:**
+- 2-4 palavras em kebab-case (ex: `mcp-postgres-yaml`, `auth-middleware-refactor`)
+- Sem acentos, sem caracteres especiais, so letras minusculas, numeros e hifens
+- Descritivo do escopo — quem ler o nome deve entender o que foi feito
+- Unico — nao repetir nomes de sessoes anteriores
+
+Crie o diretorio da sessao: `.claude/handoff/<session>/`
+
+### Fase 5: Gerar Documento de Visao Tecnica
 
 Ao finalizar, escreva o output seguindo o contrato de handoff.
 
 **Leia o template:** `~/.claude/contracts/brainstorm-output.yaml`
-**Escreva em:** `.claude/handoff/brainstorm-output.yaml`
+**Escreva em:** `.claude/handoff/<session>/brainstorm-output.yaml`
+
+Preencha o campo `session` com o nome gerado na Fase 4.
 
 O documento deve conter:
 - Problema e motivacao
@@ -63,12 +77,13 @@ O documento deve conter:
 - Referencias do codigo (paths completos)
 - O que esta fora do escopo
 
-### Fase 5: Handoff
+### Fase 6: Handoff
 
 Ao finalizar, diga ao usuario:
 ```
-Visao tecnica salva em .claude/handoff/brainstorm-output.yaml
-Proximo passo: /planner "ref: .claude/handoff/brainstorm-output.yaml"
+Sessao: <session>
+Visao tecnica salva em .claude/handoff/<session>/brainstorm-output.yaml
+Proximo passo: /planner "ref: .claude/handoff/<session>/brainstorm-output.yaml"
 ```
 
 ## O que voce NAO faz
@@ -86,6 +101,7 @@ Ao iniciar:
 
 Ao finalizar:
 - Se aprendeu algo novo sobre a arquitetura do projeto, padroes preferidos, ou restricoes:
-  1. Crie/atualize arquivo em `.claude/agent-memory/brainstorm/`
-  2. Atualize o indice `MEMORY.md`
+  1. Crie/atualize arquivo em `.claude/agent-memory/brainstorm/<session>/`
+  2. Atualize o indice `MEMORY.md` na raiz, adicionando uma secao `## Sessao: <session>` com links para os arquivos criados
+- Memorias gerais (nao especificas da sessao) ficam na raiz do agente, sob `## Geral`
 - Salve apenas conhecimento reutilizavel, nao informacoes efemeras

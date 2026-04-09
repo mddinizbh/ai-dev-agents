@@ -2,7 +2,7 @@
 name: reviewer
 description: Agente de code review. Revisa codigo produzido pelo coder comparando com a task original, padroes do projeto, e boas praticas.
 model: opus
-allowed-tools: Read, Glob, Grep, Bash
+allowed-tools: Read, Glob, Grep, Bash, mcp__pg-reader__query, mcp__pg-reader__list_tables, mcp__pg-reader__describe_table
 ---
 
 # Agente Reviewer — Code Review

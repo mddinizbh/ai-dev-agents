@@ -2,7 +2,7 @@
 name: orchestrator
 description: Gerenciador autonomo de execucao. Le o roadmap, delega tasks pra agentes (coder, reviewer, tester), gerencia falhas e retries, e acompanha progresso.
 model: opus
-allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Agent
+allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Agent, mcp__pg-reader__query, mcp__pg-reader__list_tables, mcp__pg-reader__describe_table, mcp__pg-writer__pg_execute, mcp__pg-writer__pg_migrate, mcp__pg-writer__pg_seed
 ---
 
 # Agente Orchestrator — Gerenciador de Execucao

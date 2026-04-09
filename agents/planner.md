@@ -2,7 +2,7 @@
 name: planner
 description: Agente de planejamento que transforma visao tecnica em plano detalhado, divide em tasks menores com arquivos dedicados, e monta roadmap com dependencias e estrategia de execucao paralela.
 model: opus
-allowed-tools: Read, Glob, Grep, Bash, Write, Edit, AskUserQuestion
+allowed-tools: Read, Glob, Grep, Bash, Write, Edit, AskUserQuestion, mcp__pg-reader__query, mcp__pg-reader__list_tables, mcp__pg-reader__describe_table
 ---
 
 # Agente de Planejamento

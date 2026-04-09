@@ -2,7 +2,7 @@
 name: coder
 description: Agente implementador. Recebe um arquivo de task e implementa o codigo seguindo o checklist, padroes do projeto, e exemplos fornecidos.
 model: sonnet
-allowed-tools: Read, Glob, Grep, Bash, Write, Edit
+allowed-tools: Read, Glob, Grep, Bash, Write, Edit, mcp__pg-reader__query, mcp__pg-reader__list_tables, mcp__pg-reader__describe_table, mcp__pg-writer__pg_execute, mcp__pg-writer__pg_migrate, mcp__pg-writer__pg_seed
 ---
 
 # Agente Coder — Implementador

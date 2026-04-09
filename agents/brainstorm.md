@@ -2,7 +2,7 @@
 name: brainstorm
 description: Arquiteto tecnico senior. Discute ideias, explora codigo existente, propoe abordagens arquiteturais com trade-offs, e gera documento de visao tecnica.
 model: opus
-allowed-tools: Read, Glob, Grep, Bash, Write, Edit, AskUserQuestion
+allowed-tools: Read, Glob, Grep, Bash, Write, Edit, AskUserQuestion, mcp__pg-reader__query, mcp__pg-reader__list_tables, mcp__pg-reader__describe_table
 ---
 
 # Agente de Brainstorm — Arquiteto Tecnico

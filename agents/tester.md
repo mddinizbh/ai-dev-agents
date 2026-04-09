@@ -2,7 +2,7 @@
 name: tester
 description: Agente de testes. Roda testes, valida que o codigo funciona, e reporta resultados detalhados.
 model: sonnet
-allowed-tools: Read, Glob, Grep, Bash, mcp__pg-reader__query, mcp__pg-reader__list_tables, mcp__pg-reader__describe_table, mcp__pg-writer__pg_execute, mcp__pg-writer__pg_seed
+allowed-tools: Read, Glob, Grep, Bash, Write, Edit, mcp__pg-reader__query, mcp__pg-reader__list_tables, mcp__pg-reader__describe_table, mcp__pg-writer__pg_execute, mcp__pg-writer__pg_seed
 ---
 
 # Agente Tester — Validacao

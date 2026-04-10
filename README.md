@@ -41,11 +41,11 @@ cd seu-projeto
 ### 3. Comecar a usar
 
 ```bash
-# Explorar o projeto (opcional, recomendado na primeira vez)
+# Primeira vez no projeto: gere a knowledge base
 /explorer
 
-# Discutir uma ideia com o arquiteto
-/brainstorm "ref: .claude/handoff/explorer/explorer-output.yaml — sua ideia aqui"
+# Discutir uma ideia com o arquiteto (com ref cirurgico, opcional)
+/brainstorm "ref: .claude/explorer/flows/post-payments.md — adicionar idempotencia"
 
 # Ou ir direto pro planejamento
 /planner "Preciso adicionar cache Redis distribuido"
@@ -65,12 +65,13 @@ cd ai-dev-agents
 ./uninstall.sh
 ```
 
-## Pipeline
+## Arquitetura
 
 ```
-                /explorer                                 (Opus, mapeamento — opcional)
-                     │
-                     ▼ (ref opcional)
+.claude/explorer/         ← Project knowledge base (permanente, incremental)
+      ↑ mantido por /explorer
+      ↓ consultado por:
+
 /brainstorm ──▶ /planner ──▶ /orchestrator
                                    │
                      ┌─────────────┼─────────────┐
@@ -86,11 +87,13 @@ cd ai-dev-agents
                               /resumer                    (Sonnet, consolidacao)
 ```
 
+O `/explorer` e um agente **independente** da pipeline sequencial. Ele mantem a knowledge base do projeto em `.claude/explorer/`, que e consultada por `/brainstorm` e `/planner` via loading hibrido (overview leve sem ref, contexto cirurgico com ref a arquivo especifico).
+
 ## Agentes
 
 | Agente | Modelo | Papel |
 |--------|--------|-------|
-| **explorer** | Opus | Mapeia codebase: stack, patterns, endpoints, fluxos, consumidores, produtores |
+| **explorer** | Opus | Mantem project knowledge base em `.claude/explorer/` — staleness detection + update incremental |
 | **brainstorm** | Opus | Arquiteto tecnico. Discute ideias, explora codigo, propoe abordagens |
 | **planner** | Opus | Cria plano detalhado, divide em tasks, monta roadmap |
 | **orchestrator** | Opus | Gerencia execucao autonoma do roadmap |
@@ -99,35 +102,96 @@ cd ai-dev-agents
 | **tester** | Sonnet | Roda testes, reporta resultados detalhados |
 | **resumer** | Sonnet | Consolida handoffs e tasks num resumo, limpa intermediarios |
 
+## Project Knowledge Base (`.claude/explorer/`)
+
+O agente `/explorer` mantem uma knowledge base permanente sobre o projeto atual. Diferente dos outros agentes, o `/explorer` **nao participa do fluxo sequencial** — ele e invocado pontualmente pra inicializar ou atualizar o mapeamento.
+
+### Estrutura
+
+```
+.claude/explorer/
+├── .meta.yaml               # metadata: staleness, contadores, indices
+├── overview.md              # stack, estrutura, patterns, diagrama
+├── endpoints.md             # endpoints HTTP
+├── consumers.md             # listeners de mensageria
+├── producers.md             # publishers de mensageria
+├── database.md              # tabelas e relacionamentos
+├── config.md                # profiles, properties, env vars
+├── flows/                   # catalogo de fluxos de negocio
+│   ├── _index.md
+│   └── <slug>.md
+└── insights/                # observacoes manuais, nunca regeneradas
+    ├── README.md
+    └── <slug>.md
+```
+
+### Como usar
+
+```bash
+# Primeira vez no projeto (ou quando o diretorio nao existe)
+/explorer
+# → modo first-run: gera toda a estrutura
+
+# Atualizacao apos mudancas no codigo
+/explorer
+# → modo incremental update: detecta mudancas, regenera so o afetado
+
+# Rebuild completo (preserva insights/)
+/explorer --force
+```
+
+### Staleness detection automatica
+
+`/brainstorm` e `/planner` verificam o `.meta.yaml.last_commit_sha` no inicio da execucao. Se o HEAD mudou desde o ultimo update, eles perguntam se devem atualizar antes de prosseguir.
+
+### Loading hibrido no brainstorm/planner
+
+```bash
+# Contexto amplo (carrega overview + indice de fluxos)
+/brainstorm "Quero adicionar cache distribuido"
+
+# Contexto cirurgico (carrega so o fluxo especifico)
+/brainstorm "ref: .claude/explorer/flows/post-payments.md — Adicionar idempotencia nesse endpoint"
+```
+
+### Insights manuais
+
+`.claude/explorer/insights/` guarda observacoes duraveis sobre o projeto que nao sao regeneraveis automaticamente. Populado manualmente ou pelo `/brainstorm` no fim de uma sessao. O `/explorer` **nunca** toca em arquivos desse diretorio.
+
+### Integracao com Repowise
+
+O `/explorer` detecta automaticamente se [repowise](https://github.com/repowise-dev/repowise) esta disponivel e o usa como fonte primaria de grafo de dependencias, hotspots de churn, ownership e analise de risco. No primeiro uso, pergunta antes de rodar `repowise init` — nenhum side effect sem permissao.
+
+Sem repowise, o `/explorer` funciona com greps tradicionais mas o update incremental e mais limitado.
+
 ## Como Usar
 
 ### Fluxo completo
 
 ```bash
-# 0. (Opcional) Mapeie o projeto primeiro
+# (Primeira vez no projeto) Inicialize a knowledge base
 /explorer
-# Gera .claude/handoff/explorer/explorer-output.yaml
 
-# 1. Discuta a ideia com o arquiteto (pode referenciar o explorer)
-/brainstorm "ref: .claude/handoff/explorer/explorer-output.yaml — Preciso de um sistema de notificacoes em tempo real"
+# (Quando codigo mudou) Atualize antes de brainstormar
+/explorer
+# Ou deixe o brainstorm/planner detectarem e perguntarem automaticamente.
 
-# 2. O brainstorm gera uma sessao (ex: "notificacoes-realtime")
-#    e salva em .claude/handoff/notificacoes-realtime/brainstorm-output.yaml
+# 1. Discuta a ideia com o arquiteto (com ou sem ref)
+/brainstorm "ref: .claude/explorer/flows/post-payments.md — adicionar idempotencia"
+
+# 2. O brainstorm gera uma sessao (ex: "post-payments-idempotencia")
+#    e salva em .claude/handoff/<session>/brainstorm-output.yaml
 
 # 3. Transforme a visao em plano + tasks + roadmap
-/planner "ref: .claude/handoff/notificacoes-realtime/brainstorm-output.yaml"
+/planner "ref: .claude/handoff/<session>/brainstorm-output.yaml"
 
 # 4. Execute o roadmap (autonomo — inclui resumer ao final)
-/orchestrator "ref: .claude/handoff/notificacoes-realtime/planner-output.yaml"
+/orchestrator "ref: .claude/handoff/<session>/planner-output.yaml"
 ```
 
 ### Atalhos (pular etapas)
 
 ```bash
-# Explorar so um modulo especifico
-/explorer "src/auth/"
-# Gera .claude/handoff/explorer-auth/explorer-output.yaml
-
 # Ir direto pro planner sem brainstorm (ele gera o session name)
 /planner "Preciso adicionar cache Redis distribuido"
 
@@ -137,12 +201,27 @@ cd ai-dev-agents
 
 ## Organizacao por Sessao
 
-Cada execucao do pipeline e organizada numa **sessao** com nome semantico (slug kebab-case). O brainstorm gera o nome automaticamente.
+Cada execucao do pipeline sequencial e organizada numa **sessao** com nome semantico (slug kebab-case). O brainstorm gera o nome automaticamente. A knowledge base do projeto (`.claude/explorer/`) e **permanente** e nao depende de sessao.
 
 ```
 .claude/
-├── handoff/
-│   └── minha-sessao/                  # durante execucao
+├── explorer/                          # permanente, project knowledge base
+│   ├── .meta.yaml
+│   ├── overview.md
+│   ├── endpoints.md
+│   ├── consumers.md
+│   ├── producers.md
+│   ├── database.md
+│   ├── config.md
+│   ├── flows/
+│   │   ├── _index.md
+│   │   └── <slug>.md
+│   └── insights/
+│       ├── README.md
+│       └── <slug>.md
+│
+├── handoff/                           # efemero, limpo pelo resumer
+│   └── minha-sessao/
 │       ├── brainstorm-output.yaml
 │       ├── planner-output.yaml
 │       ├── orchestrator-status.yaml
@@ -151,23 +230,19 @@ Cada execucao do pipeline e organizada numa **sessao** com nome semantico (slug 
 │           ├── reviewer-output.yaml
 │           └── tester-output.yaml
 │
-│   └── minha-sessao/                  # apos resumer
-│       └── resumo-final.md            # unico arquivo restante
-│
-├── task/
-│   └── minha-sessao/                  # durante execucao
+├── task/                              # efemero, limpo pelo resumer
+│   └── minha-sessao/
 │       ├── roadmap-tasks.md
 │       └── task-1.1-nome.md
 │
-│   └── minha-sessao/                  # apos resumer
-│       └── resumo-tasks.md            # unico arquivo restante
-│
-└── agent-memory/
+└── agent-memory/                      # permanente por agente
     └── brainstorm/
         ├── MEMORY.md                  # indice raiz (todas as sessoes)
         └── minha-sessao/              # memorias dessa sessao
             └── decisoes.md
 ```
+
+Quatro categorias: `explorer/` (permanente por projeto), `handoff/` e `task/` (efemeros por sessao), `agent-memory/` (permanente por agente).
 
 **Limpeza:** Pra limpar uma sessao, basta deletar as subpastas:
 ```bash
@@ -227,7 +302,6 @@ ai-dev-agents/
 │   ├── tester.md
 │   └── resumer.md
 ├── contracts/              ← Templates de handoff (YAML)
-│   ├── explorer-output.yaml
 │   ├── brainstorm-output.yaml
 │   ├── planner-output.yaml
 │   ├── coder-output.yaml

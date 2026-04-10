@@ -46,6 +46,12 @@ for old_contract in "$CLAUDE_DIR/contracts/"*-output.md "$CLAUDE_DIR/contracts/"
     fi
 done
 
+# Remove symlinks orfaos de versoes anteriores
+if [ -L "$HOME/.claude/contracts/explorer-output.yaml" ] || [ -e "$HOME/.claude/contracts/explorer-output.yaml" ]; then
+    rm -f "$HOME/.claude/contracts/explorer-output.yaml"
+    echo "  Removido symlink orfao de versao anterior: explorer-output.yaml"
+fi
+
 # Linkar contratos
 echo "Linkando contratos..."
 for contract in "$SCRIPT_DIR/contracts/"*.yaml; do
@@ -152,6 +158,29 @@ echo "  /resumer      - Consolidacao e limpeza (Sonnet)"
 echo ""
 echo "Skills disponiveis:"
 echo "  /db-setup     - Configurar PostgreSQL no projeto"
+echo ""
+echo "─────────────────────────────────────────────────────────────"
+echo "Integracao opcional com Repowise"
+echo "─────────────────────────────────────────────────────────────"
+echo ""
+echo "  O agente /explorer pode usar repowise (https://github.com/repowise-dev/repowise)"
+echo "  para indexacao de grafo, hotspots de churn e ownership — torna a knowledge"
+echo "  base do projeto significativamente mais rica e habilita update incremental"
+echo "  real quando o codigo muda."
+echo ""
+echo "  Para habilitar (recomendado para projetos grandes):"
+echo ""
+echo "    python3 -m venv ~/code-brain/.venv"
+echo "    source ~/code-brain/.venv/bin/activate"
+echo "    pip install repowise"
+echo ""
+echo "  Adicione um alias ao ~/.zshrc ou ~/.bashrc para ativacao rapida:"
+echo ""
+echo "    alias repowise-on='source ~/code-brain/.venv/bin/activate'"
+echo ""
+echo "  O /explorer detecta automaticamente se repowise esta disponivel e"
+echo "  oferece configuracao no primeiro uso. Sem repowise, o explorer funciona"
+echo "  normalmente com greps tradicionais (update incremental mais limitado)."
 echo ""
 echo "Para atualizar: ./update.sh"
 echo "Para desinstalar: ./uninstall.sh"

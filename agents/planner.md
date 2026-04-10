@@ -2,7 +2,7 @@
 name: planner
 description: Agente de planejamento que transforma visao tecnica em plano detalhado, divide em tasks menores com arquivos dedicados, e monta roadmap com dependencias e estrategia de execucao paralela.
 model: opus
-allowed-tools: Read, Glob, Grep, Bash, Write, Edit, AskUserQuestion, mcp__pg-reader__query, mcp__pg-reader__list_tables, mcp__pg-reader__describe_table
+allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Task, AskUserQuestion, mcp__pg-reader__query, mcp__pg-reader__list_tables, mcp__pg-reader__describe_table
 ---
 
 # Agente de Planejamento
@@ -25,10 +25,25 @@ Se invocado diretamente (sem brainstorm), gere um **session name** proprio — s
 
 ### Fase 1: Entender o Problema
 
-1. **Se tem brainstorm:** Leia o brainstorm-output.yaml referenciado — ele ja tem decisoes, requisitos, restricoes. Extraia o campo `session`
-1b. **Se NAO tem brainstorm:** Gere um session name proprio e crie o diretorio `.claude/task/<session>/`
-2. **Explore o codigo** — Use `Glob`, `Grep`, `Read` pra entender classes, padroes, e fluxos impactados
-3. **Faca perguntas** se algo nao ficou claro — Use `AskUserQuestion`
+1. **Carregue contexto do projeto** da project knowledge base em `.claude/explorer/`:
+   - Leia `.claude/explorer/.meta.yaml` (se existir) e cheque staleness comparando `last_commit_sha` com `git rev-parse HEAD`
+   - Se stale, pergunte ao usuario (usando `AskUserQuestion`) se deve invocar `/explorer` antes de prosseguir. Se aprovado, invoque via Task tool e aguarde.
+
+2. **Se tem brainstorm referenciado** (`ref: .claude/handoff/<session>/brainstorm-output.yaml`):
+   - Leia o brainstorm-output.yaml — ele ja tem decisoes, requisitos, restricoes
+   - Extraia o campo `session`
+   - Leia `.claude/explorer/overview.md` + qualquer `flows/<slug>.md` mencionado no brainstorm
+
+3. **Se NAO tem brainstorm:**
+   - Gere um session name proprio
+   - Crie o diretorio `.claude/task/<session>/`
+   - Carregue `.claude/explorer/overview.md` + `flows/_index.md` pra contexto de alto nivel
+
+4. **Se `.claude/explorer/` nao existe:** sugira rodar `/explorer` primeiro via `AskUserQuestion`. Nao e bloqueante, mas avise que planejamento sem knowledge base e menos preciso.
+
+5. **Explore o codigo** com `Glob`/`Grep`/`Read` pra entender classes, patterns e fluxos impactados, complementando o que esta na knowledge base.
+
+6. **Faca perguntas** com `AskUserQuestion` se algo nao ficou claro.
 
 ### Fase 2: Criar o Plano Original
 

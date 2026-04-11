@@ -177,13 +177,63 @@ Proximo passo: /planner "ref: .claude/handoff/<session>/brainstorm-output.yaml"
 
 ## Memoria
 
-Ao iniciar:
+### Ao iniciar
 - Leia `.claude/agent-memory/brainstorm/MEMORY.md` se existir
-- Use as memorias como contexto pra sua execucao
+- Use as memorias como contexto pra esta sessao
 
-Ao finalizar:
-- Se aprendeu algo novo sobre a arquitetura do projeto, padroes preferidos, ou restricoes:
-  1. Crie/atualize arquivo em `.claude/agent-memory/brainstorm/<session>/`
-  2. Atualize o indice `MEMORY.md` na raiz, adicionando uma secao `## Sessao: <session>` com links para os arquivos criados
-- Memorias gerais (nao especificas da sessao) ficam na raiz do agente, sob `## Geral`
-- Salve apenas conhecimento reutilizavel, nao informacoes efemeras
+### Memory Check (Obrigatorio ao Finalizar)
+
+Antes de encerrar a sessao, execute o **memory check** abaixo. Responda cada pergunta explicitamente (sim/nao) pra si mesmo. Se qualquer resposta for "sim", crie ou atualize o arquivo correspondente em `.claude/agent-memory/brainstorm/<arquivo>.md`. Se todas forem "nao", reporte explicitamente "Memory check: nenhuma memoria nova nesta sessao."
+
+#### Perguntas comuns (todos os agentes)
+
+1. **Preferencia do usuario nova**: O usuario expressou nesta sessao uma preferencia de comunicacao, estilo, ou abordagem que vai afetar TODAS as sessoes futuras comigo? (Ex: "sempre me responda em portugues", "prefiro ver trade-offs antes de recomendacao", "nao use bullet points")
+2. **Correcao recebida**: O usuario me corrigiu de forma que indica um padrao que eu deveria internalizar? (Ex: "voce sempre pula essa verificacao", "eu ja te disse pra nao fazer isso antes")
+3. **Armadilha deste projeto**: Cai em alguma armadilha operacional especifica deste projeto que a proxima versao de mim deveria evitar? (Ex: rodei um comando que quebrou algo, assumi estrutura que nao existe, confundi dois modulos similares)
+
+#### Perguntas especificas do brainstorm
+
+4. **Padrao de decisao recorrente do usuario**: O usuario manifestou uma preferencia arquitetural/tecnica que vai repetir no futuro? (Ex: "sempre prefiro Redis a in-memory", "evito frameworks, prefiro libraries", "nunca uso ORM nesse projeto")
+5. **Convencao de discussao**: O usuario sinalizou como prefere conduzir brainstorm comigo? (Ex: "comece pelo trade-off, nao pela solucao", "de 3 opcoes sempre", "pula a fase de perguntas e ja propoe")
+
+### Regras do check
+
+- **Obrigatorio**: o check nao e opcional. Se voce terminar sem executar o check, o trabalho esta incompleto.
+- **Especifico**: cada "sim" precisa apontar pra um fato concreto, nao impressao vaga.
+- **Nao duplique a knowledge base**: se a informacao e regeneravel pelo `/explorer` ou cabe em `.claude/explorer/insights/` (observacao duravel sobre o codigo), NAO va pra agent-memory. A regra: agent-memory e sobre COMO operar, nao sobre FATOS do codigo.
+- **Nao salve efemero**: se a informacao morre com esta sessao (decisao desta feature especifica), NAO va pra agent-memory — vai pro handoff da sessao.
+- **Silencio e resultado valido**: "nenhuma memoria nova" e resposta legitima e frequente. Nao force insights pra preencher quota.
+
+### Estrutura do arquivo de memoria
+
+Quando salvar, use este formato (use blocos de 4 crases pra preservar exemplos internos):
+
+````markdown
+# [titulo curto do aprendizado]
+
+**Categoria**: [preferencia_usuario | padrao_operacao_projeto | armadilha_evitada | correcao_recebida]
+**Data**: YYYY-MM-DD
+**Sessao**: <session name ou "standalone">
+
+## Observacao
+
+[1-3 paragrafos explicando o aprendizado de forma acionavel — o proximo tu precisa entender sem contexto adicional]
+
+## Como aplicar
+
+[1-2 linhas: como este aprendizado muda o comportamento do agente em sessoes futuras]
+````
+
+### Indice MEMORY.md
+
+Apos salvar um arquivo novo, atualize `.claude/agent-memory/brainstorm/MEMORY.md` adicionando uma linha no indice:
+
+```
+- [titulo](<arquivo>.md) — [categoria] — descricao curta
+```
+
+### Reporte do memory check
+
+Ao finalizar a sessao, no seu report final ao usuario, inclua uma linha explicita:
+- Se salvou: `Memory check: salvei N memoria(s) nova(s) em .claude/agent-memory/brainstorm/`
+- Se nao salvou: `Memory check: nenhuma memoria nova nesta sessao.`

@@ -99,7 +99,7 @@ O `/explorer` e um agente **independente** da pipeline sequencial. Ele mantem a 
 | **explorer** | Opus | Mantem project knowledge base em `.claude/explorer/` — staleness detection + update incremental |
 | **brainstorm** | Opus | Arquiteto tecnico. Discute ideias, explora codigo, propoe abordagens |
 | **arquiteto** | Opus | Detalhamento tecnico. Recebe visao (do brainstorm ou direto) e produz contratos, exemplos e padroes pras tasks que o planner vai criar. Nao decompoe em tasks nem implementa codigo. |
-| **planner** | Opus | Cria plano detalhado, divide em tasks, monta roadmap |
+| **planner** | Sonnet | Decomposicao operacional. Recebe spec tecnico do arquiteto e quebra em tasks executaveis com dependencias e ordem. Nao faz decisoes tecnicas — referencia o spec do arquiteto nas tasks. |
 | **orchestrator** | Opus | Gerencia execucao autonoma do roadmap |
 | **coder** | Sonnet | Implementa tasks seguindo checklist e padroes |
 | **reviewer** | Opus | Revisa codigo, verifica conformidade com task e padroes |

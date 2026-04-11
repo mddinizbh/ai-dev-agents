@@ -1,0 +1,26 @@
+# Contrato de handoff do agente Arquiteto para o Planner
+# Preencha todos os campos antes de passar pro proximo agente
+
+status: # complete | escalated_up | escalated_down
+created: # YYYY-MM-DD
+agent: arquiteto
+next: # planner | (vazio se escalated)
+# Slug semantico da sessao (kebab-case, herdado do brainstorm ou gerado pelo arquiteto)
+session: # "nome-da-sessao"
+
+# De onde veio o pedido
+source: # brainstorm | flow-ref | direct
+
+# Referencias de contexto consumidas (preenchidas conforme o source)
+brainstorm_ref: # .claude/handoff/<session>/brainstorm-output.yaml (se source=brainstorm)
+flow_refs: # lista de flows do explorer referenciados (se source=flow-ref ou se brainstorm referenciou)
+  - # .claude/explorer/flows/<slug>.md
+
+# Path do documento tecnico denso (conteudo gerado em markdown)
+spec_doc: # .claude/task/<session>/arquiteto-spec.md
+
+# Lista de unidades implementaveis identificadas (slugs kebab-case)
+# Mesma ordem das secoes "## Unit:" no spec_doc
+units:
+  - # unit-1-slug
+  - # unit-2-slug

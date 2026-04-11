@@ -5,8 +5,18 @@ status: # complete
 created: # YYYY-MM-DD
 agent: planner
 next: orchestrator
-# Slug semantico da sessao (herdado do brainstorm ou gerado pelo planner)
+# Slug semantico da sessao (herdado do arquiteto/brainstorm ou gerado pelo planner)
 session: # "nome-da-sessao"
+
+# Origem do input que o planner consumiu
+source: # arquiteto | brainstorm | direct
+
+# Referencia ao handoff do arquiteto que originou esta decomposicao (vazio se source != arquiteto)
+arquiteto_ref: # ".claude/handoff/<session>/arquiteto-output.yaml"
+
+# Referencia ao spec tecnico do arquiteto que as tasks apontam (vazio se source != arquiteto)
+spec_doc: # ".claude/task/<session>/arquiteto-spec.md"
+
 # Path do roadmap detalhado com todas as tasks
 roadmap: # ".claude/task/<session>/roadmap-tasks.md"
 

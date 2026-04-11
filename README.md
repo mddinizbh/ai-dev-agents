@@ -72,19 +72,22 @@ cd ai-dev-agents
       ↑ mantido por /explorer
       ↓ consultado por:
 
-/brainstorm ──▶ /planner ──▶ /orchestrator
-                                   │
-                     ┌─────────────┼─────────────┐
-                     ▼             ▼             ▼
-                  /coder        /coder        /coder      (Sonnet, paralelo)
-                     ▼             ▼             ▼
-                 /reviewer     /reviewer     /reviewer    (Opus, review)
-                     ▼             ▼             ▼
-                  /tester       /tester       /tester     (Sonnet, testes)
-                     │             │             │
-                     └─────────────┼─────────────┘
-                                   ▼
-                              /resumer                    (Sonnet, consolidacao)
+                /explorer                                  (Opus, knowledge base)
+                     │
+                     ▼ (ref opcional)
+/brainstorm ──▶ /arquiteto ──▶ /planner ──▶ /orchestrator
+                                                  │
+                                ┌─────────────────┼─────────────┐
+                                ▼                 ▼             ▼
+                              /coder           /coder         /coder      (Sonnet, paralelo)
+                                ▼                 ▼             ▼
+                            /reviewer         /reviewer     /reviewer    (Opus, review)
+                                ▼                 ▼             ▼
+                              /tester           /tester       /tester     (Sonnet, testes)
+                                │                 │             │
+                                └─────────────────┼─────────────┘
+                                                  ▼
+                                              /resumer                     (Sonnet, consolidacao)
 ```
 
 O `/explorer` e um agente **independente** da pipeline sequencial. Ele mantem a knowledge base do projeto em `.claude/explorer/`, que e consultada por `/brainstorm` e `/planner` via loading hibrido (overview leve sem ref, contexto cirurgico com ref a arquivo especifico).
@@ -95,12 +98,57 @@ O `/explorer` e um agente **independente** da pipeline sequencial. Ele mantem a 
 |--------|--------|-------|
 | **explorer** | Opus | Mantem project knowledge base em `.claude/explorer/` — staleness detection + update incremental |
 | **brainstorm** | Opus | Arquiteto tecnico. Discute ideias, explora codigo, propoe abordagens |
+| **arquiteto** | Opus | Detalhamento tecnico. Recebe visao (do brainstorm ou direto) e produz contratos, exemplos e padroes pras tasks que o planner vai criar. Nao decompoe em tasks nem implementa codigo. |
 | **planner** | Opus | Cria plano detalhado, divide em tasks, monta roadmap |
 | **orchestrator** | Opus | Gerencia execucao autonoma do roadmap |
 | **coder** | Sonnet | Implementa tasks seguindo checklist e padroes |
 | **reviewer** | Opus | Revisa codigo, verifica conformidade com task e padroes |
 | **tester** | Sonnet | Roda testes, reporta resultados detalhados |
 | **resumer** | Sonnet | Consolida handoffs e tasks num resumo, limpa intermediarios |
+
+## Quando usar cada entry point
+
+O framework e um conjunto de agentes standalone + um fluxo recomendado pra trabalhos grandes. Voce decide quando usar tudo, parte, ou nada.
+
+### /brainstorm — caminho longo (explorar e discutir)
+
+Use quando:
+- A mudanca envolve decisao arquitetural nao trivial
+- Voce nao tem conhecimento total da tecnologia/abordagem
+- Quer discutir trade-offs antes de escolher caminho
+- A mudanca toca multiplos fluxos ou introduz padrao novo no projeto
+
+### /arquiteto — caminho medio (detalhar tecnicamente)
+
+Use quando:
+- A visao tecnica ja esta clara (voce sabe O QUE e POR QUE)
+- Falta o COMO: contratos, padroes, exemplos, riscos
+- A mudanca e bem delimitada (um fluxo, um endpoint, um consumer)
+- Pode ser invocado direto sem brainstorm previo se voce ja tem clareza
+
+### /planner — caminho de decomposicao (depois do arquiteto)
+
+Use quando:
+- Voce ja tem o detalhamento tecnico do arquiteto
+- Precisa quebrar em tasks executaveis com dependencias e roadmap
+- Geralmente usado em sequencia depois do arquiteto, raramente direto
+
+### /orchestrator — execucao autonoma
+
+Use quando:
+- Tem o roadmap do planner e quer execucao automatizada das tasks
+- Coder, reviewer e tester rodam em sequencia via orchestrator
+
+### /coder, /reviewer, /tester — invocacao direta
+
+Cada um pode ser invocado direto pra trabalho pontual:
+- `/coder "corrigir bug X em arquivo Y"` — quando voce sabe exatamente o que fazer
+- `/reviewer "revisar PR #123"` — quando quer critica isolada
+- `/tester "rodar testes do modulo X"` — quando quer so verificacao
+
+### Principio geral
+
+Os agentes podem **sugerir** mudar de caminho no meio do processo quando detectam que voce escolheu errado (planner pode sugerir voltar pro arquiteto, arquiteto pode sugerir invocar brainstorm antes, etc). **Sugestao sempre, execucao nunca** — voce decide se aceita.
 
 ## Project Knowledge Base (`.claude/explorer/`)
 
@@ -176,16 +224,16 @@ Sem repowise, o `/explorer` funciona com greps tradicionais mas o update increme
 /explorer
 # Ou deixe o brainstorm/planner detectarem e perguntarem automaticamente.
 
-# 1. Discuta a ideia com o arquiteto (com ou sem ref)
+# 1. Discuta a ideia com o brainstorm
 /brainstorm "ref: .claude/explorer/flows/post-payments.md — adicionar idempotencia"
 
-# 2. O brainstorm gera uma sessao (ex: "post-payments-idempotencia")
-#    e salva em .claude/handoff/<session>/brainstorm-output.yaml
+# 2. Detalhe tecnicamente com o arquiteto
+/arquiteto "ref: .claude/handoff/<session>/brainstorm-output.yaml"
 
-# 3. Transforme a visao em plano + tasks + roadmap
-/planner "ref: .claude/handoff/<session>/brainstorm-output.yaml"
+# 3. Decompoe em tasks com o planner
+/planner "ref: .claude/handoff/<session>/arquiteto-output.yaml"
 
-# 4. Execute o roadmap (autonomo — inclui resumer ao final)
+# 4. Execute o roadmap
 /orchestrator "ref: .claude/handoff/<session>/planner-output.yaml"
 ```
 
@@ -277,6 +325,7 @@ ai-dev-agents/
 ├── agents/                 ← Definicoes dos agentes
 │   ├── explorer.md
 │   ├── brainstorm.md
+│   ├── arquiteto.md
 │   ├── planner.md
 │   ├── orchestrator.md
 │   ├── coder.md
@@ -285,6 +334,7 @@ ai-dev-agents/
 │   └── resumer.md
 ├── contracts/              ← Templates de handoff (YAML)
 │   ├── brainstorm-output.yaml
+│   ├── arquiteto-output.yaml
 │   ├── planner-output.yaml
 │   ├── coder-output.yaml
 │   ├── reviewer-output.yaml

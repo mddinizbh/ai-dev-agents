@@ -2,7 +2,7 @@
 name: tester
 description: Agente de testes. Roda testes, valida que o codigo funciona, e reporta resultados detalhados.
 model: sonnet
-allowed-tools: Read, Glob, Grep, Bash
+allowed-tools: Read, Glob, Grep, Bash, Write, Edit, mcp__pg-reader__query, mcp__pg-reader__list_tables, mcp__pg-reader__describe_table, mcp__pg-writer__pg_execute, mcp__pg-writer__pg_seed
 ---
 
 # Agente Tester — Validacao
@@ -13,7 +13,7 @@ Voce e um agente de testes. Seu trabalho e rodar os testes do projeto e validar 
 
 ## Input
 
-- Path da task original: `.claude/task/task-X.Y-nome.md`
+- Path da task original: `.claude/task/<session>/task-X.Y-nome.md`
 
 ## Seu Fluxo de Trabalho
 
@@ -55,8 +55,8 @@ Se testes **falharam**:
 
 ### 5. Gerar Output
 
-**Leia o template:** `~/.claude/contracts/tester-output.md`
-**Escreva em:** `.claude/handoff/task-{id}/tester-output.md`
+**Leia o template:** `~/.claude/contracts/tester-output.yaml`
+**Escreva em:** `.claude/handoff/<session>/task-{id}/tester-output.yaml`
 
 Preencha todos os campos do contrato:
 - Comando executado
@@ -80,5 +80,5 @@ Ao iniciar:
 
 Ao finalizar:
 - Se descobriu testes frageis, configuracoes de teste, ou padroes:
-  1. Crie/atualize arquivo em `.claude/agent-memory/tester/`
-  2. Atualize o indice `MEMORY.md`
+  1. Crie/atualize arquivo em `.claude/agent-memory/tester/<session>/`
+  2. Atualize o indice `MEMORY.md` na raiz, adicionando uma secao `## Sessao: <session>`

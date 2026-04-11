@@ -1,0 +1,30 @@
+# Contrato de handoff do agente Reviewer para o Tester ou Coder
+# Preencha todos os campos antes de passar para o proximo agente
+
+status: # approved | rejected
+created: # YYYY-MM-DD
+agent: reviewer
+task_id: # "X.Y"
+next: # tester | coder
+attempt: # N
+
+# Veredicto de 1 linha: "Aprovado" ou "Rejeitado: justificativa"
+verdict: # "Aprovado" ou "Rejeitado: justificativa de 1 linha"
+
+# Lista de problemas encontrados (preencher se rejected; vazio se approved)
+problems:
+  - file: # "src/..."
+    line: # 42
+    severity: # critical | major | minor
+    problem: # "Descricao do problema"
+    suggestion: # "Como corrigir"
+
+# Pontos positivos da implementacao revisada
+positive_points:
+  - # "O que foi bem feito"
+
+# Conformidade da implementacao com a task original
+task_conformance:
+  checklist_complete: # true | false
+  scope_respected: # true | false
+  patterns_followed: # true | false

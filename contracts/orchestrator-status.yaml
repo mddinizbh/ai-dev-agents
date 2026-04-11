@@ -1,0 +1,25 @@
+# Contrato de status do agente Orchestrator
+# Atualizado a cada mudanca de estado durante a execucao
+
+status: # in_progress | completed | failed
+created: # YYYY-MM-DD
+agent: orchestrator
+# Slug semantico da sessao
+session: # "nome-da-sessao"
+# Path do roadmap que esta sendo executado
+roadmap: # ".claude/task/<session>/roadmap-tasks.md"
+
+# Progresso por fase e task
+progress:
+  - phase: # 1
+    tasks:
+      - task_id: # "1.1"
+        status: # completed | in_progress | failed | pending
+        coder_attempts: # N
+        reviewer_status: # approved | "rejected (attempt N)"
+        tester_status: # passed | failed | pending
+
+# Log cronologico de eventos
+history:
+  - timestamp: # "YYYY-MM-DD HH:MM"
+    event: # "Descricao do evento"

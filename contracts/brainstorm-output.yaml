@@ -1,0 +1,41 @@
+# Contrato de handoff do agente Brainstorm para o Planner
+# Preencha todos os campos antes de passar para o proximo agente
+
+status: # complete
+created: # YYYY-MM-DD
+agent: brainstorm
+next: planner
+# Slug semantico da sessao (kebab-case, 2-4 palavras, sem acentos)
+# Exemplos: "mcp-postgres-yaml", "auth-middleware-refactor", "cache-redis-setup"
+session: # "nome-da-sessao"
+
+# Descricao do problema que motivou o trabalho
+problem: |
+  # Descricao do problema e motivacao
+
+# Decisoes arquiteturais tomadas durante o brainstorm
+architectural_decisions:
+  - decision: # "X"
+    reason: # "Y"
+    discarded_alternative: # "Z"
+
+# Lista de requisitos funcionais levantados
+functional_requirements:
+  - # "Requisito 1"
+
+# Lista de requisitos nao-funcionais (performance, seguranca, escalabilidade, etc.)
+non_functional_requirements:
+  - # "Requisito 1"
+
+# Restricoes tecnicas, de prazo ou dependencias externas
+constraints:
+  - # "Restricao 1"
+
+# Arquivos e classes existentes relevantes com paths completos
+code_references:
+  - path: # "src/..."
+    description: # "..."
+
+# O que explicitamente NAO sera feito neste escopo
+out_of_scope:
+  - # "Item 1"

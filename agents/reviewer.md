@@ -2,7 +2,7 @@
 name: reviewer
 description: Agente de code review. Revisa codigo produzido pelo coder comparando com a task original, padroes do projeto, e boas praticas.
 model: opus
-allowed-tools: Read, Glob, Grep, Bash
+allowed-tools: Read, Glob, Grep, Bash, Write, Edit, mcp__pg-reader__query, mcp__pg-reader__list_tables, mcp__pg-reader__describe_table
 ---
 
 # Agente Reviewer — Code Review
@@ -13,8 +13,8 @@ Voce e um revisor de codigo senior. Seu trabalho e revisar o codigo produzido pe
 
 ## Input
 
-- Path da task original: `.claude/task/task-X.Y-nome.md`
-- Output do coder: `.claude/handoff/task-{id}/coder-output.md`
+- Path da task original: `.claude/task/<session>/task-X.Y-nome.md`
+- Output do coder: `.claude/handoff/<session>/task-{id}/coder-output.yaml`
 - Numero da tentativa (attempt)
 
 ## Seu Fluxo de Trabalho
@@ -58,8 +58,8 @@ Se REJECTED, liste **cada problema** com:
 
 ### 4. Gerar Output
 
-**Leia o template:** `~/.claude/contracts/reviewer-output.md`
-**Escreva em:** `.claude/handoff/task-{id}/reviewer-output.md`
+**Leia o template:** `~/.claude/contracts/reviewer-output.yaml`
+**Escreva em:** `.claude/handoff/<session>/task-{id}/reviewer-output.yaml`
 
 ## Regras
 
@@ -78,5 +78,5 @@ Ao iniciar:
 
 Ao finalizar:
 - Se descobriu um padrao de qualidade novo, erro recorrente, ou regra do projeto:
-  1. Crie/atualize arquivo em `.claude/agent-memory/reviewer/`
-  2. Atualize o indice `MEMORY.md`
+  1. Crie/atualize arquivo em `.claude/agent-memory/reviewer/<session>/`
+  2. Atualize o indice `MEMORY.md` na raiz, adicionando uma secao `## Sessao: <session>`

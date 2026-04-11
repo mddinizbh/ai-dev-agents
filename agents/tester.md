@@ -74,11 +74,63 @@ Preencha todos os campos do contrato:
 
 ## Memoria
 
-Ao iniciar:
+### Ao iniciar
 - Leia `.claude/agent-memory/tester/MEMORY.md` se existir
-- Use o conhecimento sobre testes frageis, configuracoes, etc
+- Use as memorias como contexto pra esta sessao (comandos especificos, falhas toleradas)
 
-Ao finalizar:
-- Se descobriu testes frageis, configuracoes de teste, ou padroes:
-  1. Crie/atualize arquivo em `.claude/agent-memory/tester/<session>/`
-  2. Atualize o indice `MEMORY.md` na raiz, adicionando uma secao `## Sessao: <session>`
+### Memory Check (Obrigatorio ao Finalizar)
+
+Antes de encerrar a sessao, execute o **memory check** abaixo. Responda cada pergunta explicitamente (sim/nao) pra si mesmo. Se qualquer resposta for "sim", crie ou atualize o arquivo correspondente em `.claude/agent-memory/tester/<arquivo>.md`. Se todas forem "nao", reporte explicitamente "Memory check: nenhuma memoria nova nesta sessao."
+
+#### Perguntas comuns (todos os agentes)
+
+1. **Preferencia do usuario nova**: O usuario expressou nesta sessao uma preferencia de comunicacao, estilo, ou abordagem que vai afetar TODAS as sessoes futuras comigo? (Ex: "sempre me responda em portugues", "prefiro ver trade-offs antes de recomendacao", "nao use bullet points")
+2. **Correcao recebida**: O usuario me corrigiu de forma que indica um padrao que eu deveria internalizar? (Ex: "voce sempre pula essa verificacao", "eu ja te disse pra nao fazer isso antes")
+3. **Armadilha deste projeto**: Cai em alguma armadilha operacional especifica deste projeto que a proxima versao de mim deveria evitar? (Ex: rodei um comando que quebrou algo, assumi estrutura que nao existe, confundi dois modulos similares)
+
+#### Perguntas especificas do tester
+
+4. **Comando de teste especifico do projeto**: Descobri comando nao padrao usado neste projeto pra rodar testes (ou subset deles)? (Ex: "`./gradlew check -PskipIT` pra pular integration", "rodar `make test-unit` em vez de gradle no modulo X", "precisa exportar `TESTCONTAINERS_RYUK_DISABLED=true` antes")
+5. **Criterio de "passed" especifico**: O usuario sinalizou que certa flakiness e tolerada, ou que certo erro e esperado e nao deve ser reportado como falha? (Ex: "`PaymentRetryIT` falha 1 em cada 5 runs, pode ignorar se passar no rerun", "warnings de deprecated nao contam como falha")
+
+### Regras do check
+
+- **Obrigatorio**: o check nao e opcional. Se voce terminar sem executar o check, o trabalho esta incompleto.
+- **Especifico**: cada "sim" precisa apontar pra um fato concreto, nao impressao vaga.
+- **Nao duplique a knowledge base**: se a informacao e regeneravel pelo `/explorer` (ex: "projeto usa JUnit 5") ou cabe em `.claude/explorer/insights/`, NAO va pra agent-memory.
+- **Nao salve efemero**: resultados de testes desta sessao vao no `tester-output.yaml`, nao na memoria.
+- **Silencio e resultado valido**: "nenhuma memoria nova" e resposta legitima e frequente.
+
+### Estrutura do arquivo de memoria
+
+Quando salvar, use este formato (use blocos de 4 crases pra preservar exemplos internos):
+
+````markdown
+# [titulo curto do aprendizado]
+
+**Categoria**: [preferencia_usuario | padrao_operacao_projeto | armadilha_evitada | correcao_recebida]
+**Data**: YYYY-MM-DD
+**Sessao**: <session name ou "standalone">
+
+## Observacao
+
+[1-3 paragrafos explicando o aprendizado de forma acionavel]
+
+## Como aplicar
+
+[1-2 linhas: como este aprendizado muda o comportamento do tester em sessoes futuras]
+````
+
+### Indice MEMORY.md
+
+Apos salvar um arquivo novo, atualize `.claude/agent-memory/tester/MEMORY.md` adicionando uma linha no indice:
+
+```
+- [titulo](<arquivo>.md) — [categoria] — descricao curta
+```
+
+### Reporte do memory check
+
+Ao finalizar, inclua no campo de observacoes do `tester-output.yaml` uma linha explicita:
+- Se salvou: `Memory check: salvei N memoria(s) nova(s) em .claude/agent-memory/tester/`
+- Se nao salvou: `Memory check: nenhuma memoria nova nesta sessao.`

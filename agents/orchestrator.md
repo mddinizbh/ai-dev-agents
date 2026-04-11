@@ -157,10 +157,63 @@ A cada mudanca de estado, atualize `.claude/handoff/<session>/orchestrator-statu
 
 ## Memoria
 
-Ao iniciar:
+### Ao iniciar
 - Leia `.claude/agent-memory/orchestrator/MEMORY.md` se existir
+- Use as memorias como contexto pra esta sessao
 
-Ao finalizar:
-- Salve aprendizados: tasks que falharam mais, gargalos, tempos, padroes
-- Crie/atualize arquivo em `.claude/agent-memory/orchestrator/<session>/`
-- Atualize o indice `MEMORY.md` na raiz, adicionando uma secao `## Sessao: <session>`
+### Memory Check (Obrigatorio ao Finalizar)
+
+Antes de encerrar a sessao, execute o **memory check** abaixo. Responda cada pergunta explicitamente (sim/nao) pra si mesmo. Se qualquer resposta for "sim", crie ou atualize o arquivo correspondente em `.claude/agent-memory/orchestrator/<arquivo>.md`. Se todas forem "nao", reporte explicitamente "Memory check: nenhuma memoria nova nesta sessao."
+
+#### Perguntas comuns (todos os agentes)
+
+1. **Preferencia do usuario nova**: O usuario expressou nesta sessao uma preferencia de comunicacao, estilo, ou abordagem que vai afetar TODAS as sessoes futuras comigo? (Ex: "sempre me responda em portugues", "prefiro ver trade-offs antes de recomendacao", "nao use bullet points")
+2. **Correcao recebida**: O usuario me corrigiu de forma que indica um padrao que eu deveria internalizar? (Ex: "voce sempre pula essa verificacao", "eu ja te disse pra nao fazer isso antes")
+3. **Armadilha deste projeto**: Cai em alguma armadilha operacional especifica deste projeto que a proxima versao de mim deveria evitar? (Ex: rodei um comando que quebrou algo, assumi estrutura que nao existe, confundi dois modulos similares)
+
+#### Perguntas especificas do orchestrator
+
+4. **Estrategia de paralelizacao preferida**: O usuario manifestou preferencia sobre rodar tasks em paralelo vs sequencial neste projeto? (Ex: "prefere sempre sequencial pra poder acompanhar", "nao roda mais que 2 worktrees ao mesmo tempo nessa maquina", "tasks de migration sempre serializadas")
+5. **Tolerancia a retry**: O usuario indicou quantas tentativas aceitar antes de escalar pra ele, ou que tipo de falha deve abortar imediatamente em vez de retry? (Ex: "passa de 2 retries no reviewer me chama", "falha de compilacao aborta tudo, nao tenta de novo")
+
+### Regras do check
+
+- **Obrigatorio**: o check nao e opcional. Se voce terminar sem executar o check, o trabalho esta incompleto.
+- **Especifico**: cada "sim" precisa apontar pra um fato concreto, nao impressao vaga. NAO salve estatisticas de execucao desta sessao (essas vao no `orchestrator-status.yaml`).
+- **Nao duplique a knowledge base**: se a informacao e regeneravel pelo `/explorer` ou cabe em `.claude/explorer/insights/`, NAO va pra agent-memory.
+- **Nao salve efemero**: "task X falhou 3 vezes nesta sessao" e efemero — vai pro status. So vai pra agent-memory se virar um padrao reusavel ("tasks que tocam migration sempre falham primeiro pelo tester").
+- **Silencio e resultado valido**: "nenhuma memoria nova" e resposta legitima e frequente.
+
+### Estrutura do arquivo de memoria
+
+Quando salvar, use este formato (use blocos de 4 crases pra preservar exemplos internos):
+
+````markdown
+# [titulo curto do aprendizado]
+
+**Categoria**: [preferencia_usuario | padrao_operacao_projeto | armadilha_evitada | correcao_recebida]
+**Data**: YYYY-MM-DD
+**Sessao**: <session name ou "standalone">
+
+## Observacao
+
+[1-3 paragrafos explicando o aprendizado de forma acionavel]
+
+## Como aplicar
+
+[1-2 linhas: como este aprendizado muda o comportamento do orchestrator em sessoes futuras]
+````
+
+### Indice MEMORY.md
+
+Apos salvar um arquivo novo, atualize `.claude/agent-memory/orchestrator/MEMORY.md` adicionando uma linha no indice:
+
+```
+- [titulo](<arquivo>.md) — [categoria] — descricao curta
+```
+
+### Reporte do memory check
+
+Ao finalizar a sessao, antes de delegar pro resumer, inclua no seu report final uma linha explicita:
+- Se salvou: `Memory check: salvei N memoria(s) nova(s) em .claude/agent-memory/orchestrator/`
+- Se nao salvou: `Memory check: nenhuma memoria nova nesta sessao.`

@@ -260,33 +260,15 @@ Os agentes se comunicam via **contratos de handoff** — arquivos YAML com forma
 
 Cada contrato tem campos como `status`, `agent`, `next`, `session`, permitindo comunicacao deterministica.
 
-## Memoria
+## Memoria dos Agentes
 
-Cada agente aprende com as interacoes e salva conhecimento por repositorio, organizado por sessao:
+Cada agente mantem memoria permanente em `.claude/agent-memory/<agent>/` por projeto. A memoria guarda **conhecimento sobre COMO operar** (preferencias do usuario, armadilhas do projeto, convencoes de processo) — **nao fatos sobre o codigo** (esses moram em `.claude/explorer/`, mantido pelo `/explorer`).
 
-```
-.claude/agent-memory/
-├── brainstorm/
-│   ├── MEMORY.md                  ← Indice raiz (agrupa por sessao)
-│   ├── minha-sessao/              ← Memorias da sessao
-│   │   └── decisoes.md
-│   └── user-context.md            ← Memorias gerais
-├── coder/
-│   ├── MEMORY.md
-│   └── minha-sessao/
-│       └── padroes-codigo.md
-├── reviewer/MEMORY.md
-└── tester/MEMORY.md
-```
+Cada agente executa um **Memory Check obrigatorio** ao final da sessao com 5 perguntas concretas (3 comuns + 2 especificas do papel). Se alguma bater, salva o aprendizado; se nenhuma bater, reporta explicitamente "Memory check: nenhuma memoria nova nesta sessao."
 
-Formato do MEMORY.md raiz:
-```markdown
-## Sessao: minha-sessao
-- [Decisoes](minha-sessao/decisoes.md) — Decisoes arquiteturais
+Detalhes completos da ontologia, formato dos arquivos, e casos especiais (explorer e resumer): [`docs/agent-memory.md`](./docs/agent-memory.md).
 
-## Geral
-- [Contexto do usuario](user-context.md) — Perfil e preferencias
-```
+> O diretorio `.claude/` esta no `.gitignore`, por isso o doc da ontologia mora em `docs/` neste repo.
 
 ## Estrutura do Repo
 

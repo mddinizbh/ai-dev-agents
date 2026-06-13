@@ -30,11 +30,12 @@ echo "Linkando skills auxiliares..."
 for skill in "$SCRIPT_DIR/skills/"*/; do
     name=$(basename "$skill")
     skill_target_dir="$CLAUDE_DIR/skills/$name"
-    target="$skill_target_dir/SKILL.md"
-    mkdir -p "$skill_target_dir"
-    if [ -L "$target" ]; then rm "$target"; fi
-    ln -s "$skill/SKILL.md" "$target"
-    echo "  /$name -> $target"
+    # Symlink do diretorio INTEIRO do skill — suporta skills multi-arquivo (assets/, references/),
+    # nao so o SKILL.md. Retrocompativel com skills de 1 arquivo.
+    if [ -L "$skill_target_dir" ]; then rm "$skill_target_dir"; fi
+    if [ -d "$skill_target_dir" ] && [ ! -L "$skill_target_dir" ]; then rm -rf "$skill_target_dir"; fi
+    ln -s "${skill%/}" "$skill_target_dir"
+    echo "  /$name -> $skill_target_dir"
 done
 
 # Limpar contratos .md antigos (migracao pra YAML)
